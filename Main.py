@@ -43,21 +43,12 @@ def main(page: ft.Page):
         overflow=ft.TextOverflow.ELLIPSIS
     )
 
-    # --- PURE CODE TONY STARK ARC REACTOR RINGS ---
-    outer_hud_ring = ft.Container(
-        width=260,
-        height=260,
-        border_radius=130,
-        border=ft.border.all(2, ft.Colors.with_opacity(0.35, ft.Colors.CYAN_400)),
-        bgcolor=ft.Colors.with_opacity(0.04, ft.Colors.CYAN_400),
-    )
-
     middle_pulse_ring = ft.Container(
         width=185,
         height=185,
         border_radius=93,
         border=ft.border.all(4, ft.Colors.CYAN_400),
-        bgcolor=ft.Colors.with_opacity(0.12, ft.Colors.CYAN_500),
+        bgcolor=ft.Colors.with_opacity(0.15, ft.Colors.CYAN_500),
         scale=1.0,
         animate_scale=ft.Animation(300, ft.AnimationCurve.EASE_IN_OUT),
     )
@@ -66,7 +57,7 @@ def main(page: ft.Page):
         width=115,
         height=115,
         border_radius=58,
-        bgcolor=ft.Colors.with_opacity(0.4, ft.Colors.CYAN_700),
+        bgcolor=ft.Colors.with_opacity(0.45, ft.Colors.CYAN_700),
         border=ft.border.all(3, ft.Colors.LIGHT_BLUE_ACCENT),
         alignment=ft.alignment.center,
         content=ft.Icon(ft.Icons.MIC, color=ft.Colors.WHITE, size=48),
@@ -85,7 +76,6 @@ def main(page: ft.Page):
             if is_active["state"]:
                 middle_pulse_ring.scale = 1.25 if grow else 0.92
                 inner_core.scale = 1.14 if grow else 0.95
-                middle_pulse_ring.border = ft.border.all(5, ft.Colors.LIGHT_BLUE_ACCENT if grow else ft.Colors.CYAN_400)
                 grow = not grow
                 page.update()
                 time.sleep(0.3)
@@ -136,9 +126,9 @@ def main(page: ft.Page):
     mic_stack = ft.GestureDetector(
         on_tap=on_mic_tap,
         content=ft.Stack(
-            [outer_hud_ring, middle_pulse_ring, inner_core],
-            width=270,
-            height=270,
+            [middle_pulse_ring, inner_core],
+            width=220,
+            height=220,
             alignment=ft.alignment.center,
         )
     )
@@ -153,7 +143,7 @@ def main(page: ft.Page):
         hint_text="Tap keyboard mic to speak...",
         expand=True,
         border_color=ft.Colors.CYAN_700,
-        bgcolor="#091326",
+        bgcolor=ft.Colors.with_opacity(0.65, "#091326"),
         color=ft.Colors.WHITE,
         on_submit=on_submit
     )
@@ -164,35 +154,43 @@ def main(page: ft.Page):
         on_click=on_submit
     )
 
-    page.add(
-        ft.Container(
-            expand=True,
-            gradient=ft.RadialGradient(
-                center=ft.alignment.center,
-                radius=1.2,
-                colors=["#0A223D", "#030812"],
-            ),
-            padding=ft.padding.only(top=50, bottom=25, left=20, right=20),
-            content=ft.Column(
-                [
-                    status_text,
-                    ft.Container(expand=True),
-                    mic_stack,
-                    ft.Container(height=15),
-                    ft.Container(
-                        content=subtitle_text,
-                        bgcolor="#081428",
-                        padding=15,
-                        border_radius=12,
-                        border=ft.border.all(1, ft.Colors.CYAN_800),
-                    ),
-                    ft.Container(expand=True),
-                    ft.Row([user_input, send_btn])
-                ],
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            )
+    hud_overlay = ft.Container(
+        expand=True,
+        padding=ft.padding.only(top=50, bottom=25, left=20, right=20),
+        content=ft.Column(
+            [
+                status_text,
+                ft.Container(expand=True),
+                mic_stack,
+                ft.Container(height=15),
+                ft.Container(
+                    content=subtitle_text,
+                    bgcolor=ft.Colors.with_opacity(0.65, "#081428"),
+                    padding=15,
+                    border_radius=12,
+                    border=ft.border.all(1, ft.Colors.CYAN_800),
+                ),
+                ft.Container(expand=True),
+                ft.Row([user_input, send_btn])
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         )
     )
 
-ft.app(target=main)
+    page.add(
+        ft.Stack(
+            [
+                ft.Image(
+                    src="jarvis_bg.png",
+                    fit=ft.ImageFit.COVER,
+                    expand=True,
+                ),
+                hud_overlay
+            ],
+            expand=True
+        )
+    )
+
+ft.app(target=main, assets_dir=".")
+
 
