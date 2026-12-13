@@ -5,7 +5,7 @@ package.domain = org.stark
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
-requirements = python3==3.10.14,kivy==2.3.1,requests,urllib3,chardet,idna,certifi,pyjnius
+requirements = python3,kivy==2.3.1,requests,urllib3,chardet,idna,certifi,pyjnius
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET,RECORD_AUDIO,CAMERA,MODIFY_AUDIO_SETTINGS
@@ -19,6 +19,7 @@ android.allow_backup = True
 [buildozer]
 log_level = 2
 warn_on_root = 1
+
 
 
 
