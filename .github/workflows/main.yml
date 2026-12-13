@@ -1,3 +1,4 @@
+
 name: Build Jarvis APK
 on: [push]
 jobs:
@@ -12,7 +13,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
-          pip3 install --upgrade git+https://github.com cython==0.29.33 virtualenv
+          pip3 install --upgrade buildozer cython==0.29.33 virtualenv
+          python3 -c 'import buildozer, os; f=os.path.join(os.path.dirname(buildozer.__file__), "targets", "android.py"); open(f, "w").write(open(f).read().replace("build-tools;", "build-tools;34.0.0\" #"))'
       - name: Build APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
