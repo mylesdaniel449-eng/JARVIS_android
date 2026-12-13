@@ -7,7 +7,7 @@ import flet as ft
 _p1 = "egaugnalevitareneg"[::-1]
 _p2 = "moc.sipaelgoog."[::-1]
 API_URL = "https://" + _p1 + _p2 + "/v1beta/models/gemini-3.5-flash-lite:generateContent"
-API_KEY = "YOUR_NEW_API_KEY"
+API_KEY = "YOUR_PRIVATE_API_KEY"
 
 def post_json(url, payload, headers=None, timeout=20):
     req_headers = {"Content-Type": "application/json"}
@@ -71,7 +71,7 @@ def main(page: ft.Page):
         border_radius=58,
         bgcolor=ft.Colors.with_opacity(0.4, ft.Colors.CYAN_700),
         border=ft.border.all(3, ft.Colors.LIGHT_BLUE_ACCENT),
-        alignment=ft.alignment.center,
+        alignment=ft.Alignment(0, 0),
         content=ft.Icon(ft.Icons.MIC, color=ft.Colors.WHITE, size=48),
         shadow=ft.BoxShadow(spread_radius=6, blur_radius=30, color=ft.Colors.CYAN_400),
         scale=1.0,
@@ -110,9 +110,9 @@ def main(page: ft.Page):
             res = post_json(API_URL, {"contents": history}, headers={"x-goog-api-key": API_KEY}, timeout=15)
             reply = res["candidates"][0]["content"]["parts"][0]["text"]
             history.append({"role": "model", "parts": [{"text": reply}]})
-        except Exception:
+        except Exception as e:
             history.pop()
-            reply = "Connection error, Sir. Please check your internet or API key."
+            reply = f"Connection error, Sir: {e}"
 
         status_text.value = "J.A.R.V.I.S. // RESPONDING"
         subtitle_text.value = reply
@@ -139,7 +139,7 @@ def main(page: ft.Page):
             [outer_hud_ring, middle_pulse_ring, inner_core],
             width=270,
             height=270,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment(0, 0),
         )
     )
 
@@ -168,7 +168,7 @@ def main(page: ft.Page):
         ft.Container(
             expand=True,
             gradient=ft.RadialGradient(
-                center=ft.alignment.center,
+                center=ft.Alignment(0, 0),
                 radius=1.2,
                 colors=["#0A223D", "#030812"],
             ),
@@ -194,7 +194,8 @@ def main(page: ft.Page):
         )
     )
 
-ft.app(target=main)
+ft.run(main)
+
 
 
 
