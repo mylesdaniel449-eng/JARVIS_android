@@ -3,15 +3,14 @@ import threading
 import flet as ft
 import requests
 
+BRIDGE_URL = "http://127.0.0"
+
+# Fallback direct Gemini connection if Termux bridge is closed
 _p1 = "egaugnalevitareneg"[::-1]
 _p2 = "moc.sipaelgoog."[ : :-1]
-API_URL = "https://" + _p1 + _p2 + "/v1beta/models/gemini-3.5-flash-lite:generateContent"
-API_KEY = "AQ.Ab8RN6KUQ2CkNmSRJ2d01uxeVS64wvHIGXDPd4PP7ePjMhWfJA"
-
-HEADERS = {
-    "Content-Type": "application/json",
-    "x-goog-api-key": API_KEY
-}
+FALLBACK_URL = "https://" + _p1 + _p2 + "/v1beta/models/gemini-3.5-flash-lite:generateContent"
+API_KEY = "YOUR_NEW_API_KEY"
+HEADERS = {"Content-Type": "application/json", "x-goog-api-key": API_KEY}
 
 def main(page: ft.Page):
     page.title = "J.A.R.V.I.S."
@@ -20,14 +19,13 @@ def main(page: ft.Page):
     page.padding = 0
 
     is_active = {"state": False}
-
     history = [
-        {"role": "user", "parts": [{"text": "You are Jarvis, Tony Stark's British AI assistant. Keep answers brief, witty, polite, and address me as Sir. Do not use markdown formatting."}]},
-        {"role": "model", "parts": [{"text": "Understood, Sir. Systems are online."}]}
+        {"role": "user", "parts": [{"text": "You are Jarvis, Tony Stark's British AI assistant. Keep answers brief, witty, polite, and address me as Sir."}]},
+        {"role": "model", "parts": [{"text": "Understood, Sir."}]}
     ]
 
     status_text = ft.Text(
-        "J.A.R.V.I.S. // STARK HUD ONLINE",
+        "J.A.R.V.I.S. // STARK BRIDGE LINKED",
         size=14,
         weight=ft.FontWeight.BOLD,
         color=ft.Colors.CYAN_300,
@@ -69,11 +67,7 @@ def main(page: ft.Page):
         border=ft.border.all(3, ft.Colors.LIGHT_BLUE_ACCENT),
         alignment=ft.alignment.center,
         content=ft.Icon(ft.Icons.MIC, color=ft.Colors.WHITE, size=48),
-        shadow=ft.BoxShadow(
-            spread_radius=6,
-            blur_radius=30,
-            color=ft.Colors.CYAN_400,
-        ),
+        shadow=ft.BoxShadow(spread_radius=6, blur_radius=30, color=ft.Colors.CYAN_400),
         scale=1.0,
         animate_scale=ft.Animation(250, ft.AnimationCurve.EASE_IN_OUT),
     )
@@ -101,25 +95,31 @@ def main(page: ft.Page):
         if not prompt:
             return
         is_active["state"] = True
-        status_text.value = "PROCESSING // STARK SERVER"
+        status_text.value = "EXECUTING // DEVICE PROTOCOL"
         subtitle_text.value = f"You: {prompt}"
         page.update()
 
-        history.append({"role": "user", "parts": [{"text": prompt}]})
         try:
-            res = requests.post(API_URL, headers=HEADERS, json={"contents": history}, timeout=15).json()
-            reply = res["candidates"][0]["content"]["parts"][0]["text"]
-            history.append({"role": "model", "parts": [{"text": reply}]})
+            # First try sending command to Termux device bridge
+            res = requests.post(BRIDGE_URL, json={"prompt": prompt}, timeout=20).json()
+            reply = res.get("reply", "Done, Sir.")
+            status_text.value = "J.A.R.V.I.S. // TERMUX BRIDGE ACTIVE"
         except Exception:
-            reply = "Connection error, Sir. Please check your network."
+            # Fallback to direct cloud chat if Termux server isn't running
+            history.append({"role": "user", "parts": [{"text": prompt}]})
+            try:
+                res = requests.post(FALLBACK_URL, headers=HEADERS, json={"contents": history}, timeout=15).json()
+                reply = res["candidates"][0]["content"]["parts"][0]["text"]
+                history.append({"role": "model", "parts": [{"text": reply}]})
+            except Exception:
+                reply = "Connection error, Sir. Check Termux or internet."
+            status_text.value = "J.A.R.V.I.S. // CLOUD FALLBACK"
 
-        status_text.value = "J.A.R.V.I.S. // RESPONDING"
         subtitle_text.value = reply
         page.update()
 
         time.sleep(max(2.0, len(reply) * 0.05))
         is_active["state"] = False
-        status_text.value = "J.A.R.V.I.S. // STANDBY"
         page.update()
 
     def on_mic_tap(e):
@@ -149,7 +149,7 @@ def main(page: ft.Page):
         threading.Thread(target=process_prompt, args=(text,), daemon=True).start()
 
     user_input = ft.TextField(
-        hint_text="Tap keyboard mic to speak...",
+        hint_text="Speak (keyboard mic) or type command...",
         expand=True,
         border_color=ft.Colors.CYAN_700,
         bgcolor="#091326",
@@ -194,6 +194,7 @@ def main(page: ft.Page):
     )
 
 ft.app(target=main)
+
 
 
 
