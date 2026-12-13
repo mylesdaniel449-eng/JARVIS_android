@@ -12,7 +12,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
-          pip3 install --upgrade buildozer cython==0.29.33 virtualenv
+          pip3 install --upgrade buildozer cython==3.0.11 virtualenv
       - name: Build APK
         run: |
           buildozer -v android debug || true
@@ -22,6 +22,7 @@ jobs:
         with:
           name: Jarvis-APK
           path: bin/*.apk
+
 
 
 
