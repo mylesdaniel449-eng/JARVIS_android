@@ -11,19 +11,20 @@ jobs:
       - name: Install Buildozer and Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake aidl
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
           pip3 install --upgrade buildozer cython==0.29.33 virtualenv
-      - name: Pre-install Android Build Tools 34.0.0
+      - name: Setup Pre-installed Android SDK
         run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk/build-tools/34.0.0
-          ln -s /usr/bin/aidl ~/.buildozer/android/platform/android-sdk/build-tools/34.0.0/aidl
-          python3 -c 'import buildozer, os; f=os.path.join(os.path.dirname(buildozer.__file__), "targets", "android.py"); s=open(f).read(); open(f, "w").write(s.replace("38.0.0rc1", "34.0.0").replace("sorted(packages)", "[p for p in sorted(packages) if \"rc\" not in p]"))'
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" "platforms;android-33"
+          sed -i 's|# android.sdk_path =|android.sdk_path = /usr/local/lib/android/sdk|g' buildozer.spec
+          echo "android.sdk_path = $ANDROID_HOME" >> buildozer.spec
       - name: Build APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-APK
           path: bin/*.apk
+
 
 
 
